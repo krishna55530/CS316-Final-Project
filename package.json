@@ -1,0 +1,17 @@
+{
+    "name": "websocket-example",
+    "version": "1.0.0",
+    "description": "Multiplayer online chess game using WebSockets",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "author": "Your Name",
+    "dependencies": {
+        "express": "^5.3.0",
+        "ws": "^8.18.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "Link Here"
+    }
+}
