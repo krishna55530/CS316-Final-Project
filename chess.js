@@ -1,7 +1,10 @@
 const board = document.getElementById('board');
 const turn = document.getElementById('turn');
+const squares = document.querySelectorAll('.square');
 
 // Uppercase = White, Lowercase = Black
+
+/*
 const initialSetup = [
     ['r','n','b','q','k','b','n','r'],
     ['p','p','p','p','p','p','p','p'],
@@ -12,6 +15,7 @@ const initialSetup = [
     ['P','P','P','P','P','P','P','P'],
     ['R','N','B','Q','K','B','N','R']
 ];
+*/
 
 const chessPieces = {
   'K': '&#9812;', // ♔
