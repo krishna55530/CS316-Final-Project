@@ -2,8 +2,6 @@ const board = document.getElementById('board');
 const turn = document.getElementById('turn');
 const squares = document.querySelectorAll('.square');
 
-// Uppercase = White, Lowercase = Black
-
 /*
 const initialSetup = [
     ['r','n','b','q','k','b','n','r'],
@@ -17,6 +15,7 @@ const initialSetup = [
 ];
 */
 
+// Uppercase = White, Lowercase = Black
 const chessPieces = {
   'K': '&#9812;', // ♔
   'Q': '&#9813;', // ♕
@@ -35,3 +34,8 @@ const chessPieces = {
 let board = [];
 let selectedSquare = null;
 let turn = 'white';
+
+document.addEventListener("DOMContentLoaded", () => {
+    //add event listener and set up board
+    
+});
