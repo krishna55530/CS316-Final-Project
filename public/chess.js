@@ -39,7 +39,10 @@ function renderBoard() {
             square.classList.add('square');
             square.classList.add((row + col) % 2 === 0 ? 'light' : 'dark'); //CHECK
 
-            square.appendChild(document.createElement('img')); // Placeholder for piece image
+            // Placeholder for piece image
+            let image = document.createElement('img');
+            image.classList.add('piece');
+            square.appendChild(image);
 
             if(player_color === 'white') { //CHECK
                 square.dataset.position = String.fromCharCode(97 + col) + (8 - row); // a-h and 1-8

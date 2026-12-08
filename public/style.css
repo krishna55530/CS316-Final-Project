@@ -59,6 +59,10 @@ form {
     height: 80px;
 }
 
+.square:hover {
+    background-color: rgba(255, 255, 0, 0.5);
+}
+
 .light {
     background-color: rgb(241, 211, 178);
 }
@@ -80,12 +84,12 @@ form {
 .piece {
     width: 50px;
     height: 50px;
-    border-radius: 50%;
-    margin: 5px;
+    position: absolute;
 
     cursor: pointer;
 }
 
 .piece:hover {
-    border: 2px solid #fff56e;
+    width: 55px;
+    height: 55px;
 }
