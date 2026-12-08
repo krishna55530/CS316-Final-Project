@@ -1,89 +1,164 @@
+/* use modules? */
 const board = document.getElementById('board');
-const rows = document.querySelectorAll('.row');
-const turn = document.getElementById('turn');
-const squares = document.querySelectorAll('.square-light, .square-dark');
-
-/*
-const initialSetup = [
-    ['r','n','b','q','k','b','n','r'],
-    ['p','p','p','p','p','p','p','p'],
-    ['','','','','','','',''],
-    ['','','','','','','',''],
-    ['','','','','','','',''],
-    ['','','','','','','',''],
-    ['P','P','P','P','P','P','P','P'],
-    ['R','N','B','Q','K','B','N','R']
-];
-*/
-
-// Uppercase = White, Lowercase = Black
-const chessPieces = {
-  'K': '&#9812;', // ♔
-  'Q': '&#9813;', // ♕
-  'R': '&#9814;', // ♖
-  'B': '&#9815;', // ♗
-  'N': '&#9816;', // ♘
-  'P': '&#9817;', // ♙
-  'k': '&#9818;', // ♚
-  'q': '&#9819;', // ♛
-  'r': '&#9820;', // ♜
-  'b': '&#9821;', // ♝
-  'n': '&#9822;', // ♞
-  'p': '&#9823;'  // ♟
-};
+const turnElement = document.getElementById('turn');
 
 let player_color = null; //get from server stuff?
 let selectedSquare = null;
 let turn = 'white';
 
-//correct?
+function getValidMoves(square) {
+    //return array of valid moves for piece on square
+}
+
 function move(from, to) {
     //check validity of move based on piece
-    const piece = board[from.row][from.col];
-    board[to.row][to.col] = piece;
+    
+    turn = turn === 'white' ? 'black' : 'white';
+    turnElement.textContent = `${turn === 'white' ? 'White' : 'Black'}'s Turn`;
+}
+
+//?
+function resign() {
+    //send resign message to server
+    websocket.send(JSON.stringify({ type: 'resign' }));
 }
 
 //FLIP SO PLAYER COLOR IS CLOSER, HTML SETUP PROB?
+//don't do naively. render with js here. create div ele, put span inside, piece can be text in span
+//index like array
+//just put a-h and 1-8 on the side, not in the squares themselves
 function renderBoard() {
-    document.getElementById('A1').innerHTML = 'P';
-    document.getElementById('B1').innerHTML = 'P';
-    document.getElementById('C1').innerHTML = 'P';
-    document.getElementById('D1').innerHTML = 'P';
-    document.getElementById('E1').innerHTML = 'P';
-    document.getElementById('F1').innerHTML = 'P';
-    document.getElementById('G1').innerHTML = 'P';
-    document.getElementById('H1').innerHTML = 'P';
+    board.innerHTML = '';
+    for (let row = 0; row < 8; row++) {
+        const rowDiv = document.createElement('div');
+        rowDiv.classList.add('row');
+        board.appendChild(rowDiv); //should do this first or last?
 
-    document.getElementById('A0').innerHTML = 'R';
-    document.getElementById('B0').innerHTML = 'N';
-    document.getElementById('C0').innerHTML = 'B';
-    document.getElementById('D0').innerHTML = 'Q';
-    document.getElementById('E0').innerHTML = 'K';
-    document.getElementById('F0').innerHTML = 'B';
-    document.getElementById('G0').innerHTML = 'N';
-    document.getElementById('H0').innerHTML = 'R';
+        for (let col = 0; col < 8; col++) {
+            const square = document.createElement('div');
+            square.classList.add('square');
+            square.classList.add((row + col) % 2 === 0 ? 'light' : 'dark'); //CHECK
 
-    document.getElementById('A7').innerHTML = 'r';
-    document.getElementById('B7').innerHTML = 'n';
-    document.getElementById('C7').innerHTML = 'b';
-    document.getElementById('D7').innerHTML = 'q';
-    document.getElementById('E7').innerHTML = 'k';
-    document.getElementById('F7').innerHTML = 'b';
-    document.getElementById('G7').innerHTML = 'n';
-    document.getElementById('H7').innerHTML = 'r';
+            square.appendChild(document.createElement('img')); // Placeholder for piece image
 
-    document.getElementById('A6').innerHTML = 'p';
-    document.getElementById('B6').innerHTML = 'p';
-    document.getElementById('C6').innerHTML = 'p';
-    document.getElementById('D6').innerHTML = 'p';
-    document.getElementById('E6').innerHTML = 'p';
-    document.getElementById('F6').innerHTML = 'p';
-    document.getElementById('G6').innerHTML = 'p';
-    document.getElementById('H6').innerHTML = 'p';
+            if(player_color === 'white') { //CHECK
+                square.dataset.position = String.fromCharCode(97 + col) + (8 - row); // a-h and 1-8
+            } else {
+                square.dataset.position = String.fromCharCode(97 + (7 - col)) + (row + 1); // a-h and 1-8 flipped
+            }
+
+            rowDiv.appendChild(square);
+        }
+    }
+
+    initializeGame();
+}
+
+function initializeGame() {
+    // Initialize the game state, set up pieces, etc.
+    const rowDivs = document.querySelectorAll('.row');
+    rowDivs.forEach((rowDiv, rowIndex) => {
+        const squares = rowDiv.children;
+    });
+
+    //zero is bottom row
+    if(player_color === 'white') {
+        rowDivs[0].squares[0].querySelector('img').src = "./images/white/rook.svg"
+        rowDivs[0].squares[1].querySelector('img').src = "./images/white/knight.svg"
+        rowDivs[0].squares[2].querySelector('img').src = "./images/white/bishop.svg"
+        rowDivs[0].squares[3].querySelector('img').src = "./images/white/queen.svg"
+        rowDivs[0].squares[4].querySelector('img').src = "./images/white/king.svg"
+        rowDivs[0].squares[5].querySelector('img').src = "./images/white/bishop.svg"
+        rowDivs[0].squares[6].querySelector('img').src = "./images/white/knight.svg"
+        rowDivs[0].squares[7].querySelector('img').src = "./images/white/rook.svg"
+
+        rowDivs[0].squares[0].querySelector('img').alt = "White Rook"
+        rowDivs[0].squares[1].querySelector('img').alt = "White Knight"
+        rowDivs[0].squares[2].querySelector('img').alt = "White Bishop"
+        rowDivs[0].squares[3].querySelector('img').alt = "White Queen"
+        rowDivs[0].squares[4].querySelector('img').alt = "White King"
+        rowDivs[0].squares[5].querySelector('img').alt = "White Bishop"
+        rowDivs[0].squares[6].querySelector('img').alt = "White Knight"
+        rowDivs[0].squares[7].querySelector('img').alt = "White Rook"
+
+        rowDivs[1].squares.forEach((square, colIndex) => {
+            square.querySelector('img').src = "./images/white/pawn.svg"
+            square.querySelector('img').alt = "White Pawn"
+        });
+
+        rowDivs[6].squares.forEach((square, colIndex) => {
+            square.querySelector('img').src = "./images/black/pawn.svg"
+            square.querySelector('img').alt = "Black Pawn"
+        });
+
+        rowDivs[7].squares[0].querySelector('img').src = "./images/black/rook.svg"
+        rowDivs[7].squares[1].querySelector('img').src = "./images/black/knight.svg"
+        rowDivs[7].squares[2].querySelector('img').src = "./images/black/bishop.svg"
+        rowDivs[7].squares[3].querySelector('img').src = "./images/black/queen.svg"
+        rowDivs[7].squares[4].querySelector('img').src = "./images/black/king.svg"
+        rowDivs[7].squares[5].querySelector('img').src = "./images/black/bishop.svg"
+        rowDivs[7].squares[6].querySelector('img').src = "./images/black/knight.svg"
+        rowDivs[7].squares[7].querySelector('img').src = "./images/black/rook.svg"
+
+        rowDivs[7].squares[0].querySelector('img').alt = "Black Rook"
+        rowDivs[7].squares[1].querySelector('img').alt = "Black Knight"
+        rowDivs[7].squares[2].querySelector('img').alt = "Black Bishop"
+        rowDivs[7].squares[3].querySelector('img').alt = "Black Queen"
+        rowDivs[7].squares[4].querySelector('img').alt = "Black King"
+        rowDivs[7].squares[5].querySelector('img').alt = "Black Bishop"
+        rowDivs[7].squares[6].querySelector('img').alt = "Black Knight"
+        rowDivs[7].squares[7].querySelector('img').alt = "Black Rook"
+    } else {
+        rowDivs[0].squares[0].querySelector('img').src = "./images/black/rook.svg"
+        rowDivs[0].squares[1].querySelector('img').src = "./images/black/knight.svg"
+        rowDivs[0].squares[2].querySelector('img').src = "./images/black/bishop.svg"
+        rowDivs[0].squares[3].querySelector('img').src = "./images/black/queen.svg"
+        rowDivs[0].squares[4].querySelector('img').src = "./images/black/king.svg"
+        rowDivs[0].squares[5].querySelector('img').src = "./images/black/bishop.svg"
+        rowDivs[0].squares[6].querySelector('img').src = "./images/black/knight.svg"
+        rowDivs[0].squares[7].querySelector('img').src = "./images/black/rook.svg"
+
+        rowDivs[0].squares[0].querySelector('img').alt = "Black Rook"
+        rowDivs[0].squares[1].querySelector('img').alt = "Black Knight"
+        rowDivs[0].squares[2].querySelector('img').alt = "Black Bishop"
+        rowDivs[0].squares[3].querySelector('img').alt = "Black Queen"
+        rowDivs[0].squares[4].querySelector('img').alt = "Black King"
+        rowDivs[0].squares[5].querySelector('img').alt = "Black Bishop"
+        rowDivs[0].squares[6].querySelector('img').alt = "Black Knight"
+        rowDivs[0].squares[7].querySelector('img').alt = "Black Rook"
+
+        rowDivs[1].squares.forEach((square, colIndex) => {
+            square.querySelector('img').src = "./images/black/pawn.svg"
+            square.querySelector('img').alt = "Black Pawn"
+        });
+
+        rowDivs[6].squares.forEach((square, colIndex) => {
+            square.querySelector('img').src = "./images/white/pawn.svg"
+            square.querySelector('img').alt = "White Pawn"
+        });
+
+        rowDivs[7].squares[0].querySelector('img').src = "./images/white/rook.svg"
+        rowDivs[7].squares[1].querySelector('img').src = "./images/white/knight.svg"
+        rowDivs[7].squares[2].querySelector('img').src = "./images/white/bishop.svg"
+        rowDivs[7].squares[3].querySelector('img').src = "./images/white/queen.svg"
+        rowDivs[7].squares[4].querySelector('img').src = "./images/white/king.svg"
+        rowDivs[7].squares[5].querySelector('img').src = "./images/white/bishop.svg"
+        rowDivs[7].squares[6].querySelector('img').src = "./images/white/knight.svg"
+        rowDivs[7].squares[7].querySelector('img').src = "./images/white/rook.svg"
+
+        rowDivs[7].squares[0].querySelector('img').alt = "White Rook"
+        rowDivs[7].squares[1].querySelector('img').alt = "White Knight"
+        rowDivs[7].squares[2].querySelector('img').alt = "White Bishop"
+        rowDivs[7].squares[3].querySelector('img').alt = "White Queen"
+        rowDivs[7].squares[4].querySelector('img').alt = "White King"
+        rowDivs[7].squares[5].querySelector('img').alt = "White Bishop"
+        rowDivs[7].squares[6].querySelector('img').alt = "White Knight"
+        rowDivs[7].squares[7].querySelector('img').alt = "White Rook"
+    }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    //add event listener and set up board
+    //add event listeners and set up board
     
     renderBoard();
 });
