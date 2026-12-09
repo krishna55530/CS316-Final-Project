@@ -32,6 +32,14 @@ websocket.onmessage = (event) => {
    }
 };
 
+export function startGame(mode) {
+    if (mode === "pvp") {
+        startMultiplayerGame();
+    } else if (mode === "pve") {
+        startComputerGame();
+    }
+}
+
 /*game logic functions*/
 function move(fromRow, fromCol, toRow, toCol) {
 

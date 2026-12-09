@@ -32,13 +32,22 @@ const initialBoard = [
     ]
 ];
 
+const pieceNames = {
+    p: "pawn",
+    r: "rook",
+    n: "knight",
+    b: "bishop",
+    q: "queen",
+    k: "king"
+}
+
 let gameBoard = initialBoard.map(row => [...row]);
 
 let player_color = null; //get from server stuff?
 let selectedSquare = null;
 let turn = 'white';
 
-function getValidMoves(square) {
+function getValidMoves(row, col) {
     //return array of valid moves for piece on square
 }
 
@@ -47,11 +56,21 @@ function move(fromRow, fromCol, toRow, toCol) {
 
     const piece = gameBoard[fromRow][fromCol];
 
+    // Only move a piece belonging to the current player.
+    const pieceColor = piece[0] === "w" ? "white" : "black";
+
+    if (pieceColor !== turn) return false;
+
+    if(!piece) return false;
+
     gameBoard[toRow][toCol] = piece;
     gameBoard[fromRow][fromCol] = null;
     
     turn = turn === 'white' ? 'black' : 'white';
     turnElement.textContent = `${turn === 'white' ? 'White' : 'Black'}'s Turn`;
+
+    renderPieces();
+    return true;
 }
 
 function renderPieces() {
