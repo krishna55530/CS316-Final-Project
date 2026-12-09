@@ -5,6 +5,7 @@ var output = document.getElementById("message");
 
 var game_area = document.getElementById("g_area");
 let change_seen = false;
+let players = [];
 //Can put references to WebSocket in a function, so it only runs if/when PvP game is being played
 //OR can use modules (lecture 20) to hold game logic, and have two different .js
 //    files for computer battle without a websocket, & one for PvP with a websocket
@@ -16,7 +17,7 @@ websocket.onmessage = (event) => {
 
    if (msg.type === "move") {
       //move piece
-      move(msg.piece, msg.from, msg.to);
+      move(msg.from.row, msg.from.col, msg.to.row, msg.to.col);
    } else if (msg.type === "resign") {
       resign(msg.player);
    } else if (msg.type === "status") {
@@ -32,22 +33,12 @@ websocket.onmessage = (event) => {
 };
 
 /*game logic functions*/
-function move(piece, from, to) {
+function move(fromRow, fromCol, toRow, toCol) {
 
 }
 
 function resign(player) {
 
-}
-
-
-function click_done(b_id, class_choice) {
-   b_id.classList.remove(class_choice);
-   change_seen = false;
-}
-
-function other_click(b_id) {
-   user_click(b_id, false);
 }
 
 function user_click(b_id, curr_player=true) {
