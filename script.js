@@ -2,8 +2,7 @@
 let url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host; //websocket url same as website?
 
 var output = document.getElementById("message");
-var l_b = document.getElementById("l_b");
-var r_b = document.getElementById("r_b");
+
 var game_area = document.getElementById("g_area");
 let change_seen = false;
 //Can put references to WebSocket in a function, so it only runs if/when PvP game is being played
@@ -14,11 +13,15 @@ let websocket = new WebSocket(url);
 websocket.onmessage = (event) => {
    //Define what the websocket does when it gets a message
    const msg = JSON.parse(event.data);
-   if (msg.type === "click") {
-      other_click(document.getElementById(msg.id)); //?
+
+   if (msg.type === "move") {
+      //move piece
+      move(msg.piece, msg.from, msg.to);
+   } else if (msg.type === "resign") {
+      resign(msg.player);
    } else if (msg.type === "status") {
       //handle 2 players or only 1 player avai;bale
-      if(msg.players >= 2){
+      if(msg.players >= 2) {
          game_area.classList.remove("game");
          output.textContent = "";
       } else {
@@ -28,9 +31,16 @@ websocket.onmessage = (event) => {
    }
 };
 
-//Set of three functions for handling button click functionality
-//In other words, this is where the game play logic goes
-//If no effect is in place, will add an effect for 2 sec, before letting the effect fade
+/*game logic functions*/
+function move(piece, from, to) {
+
+}
+
+function resign(player) {
+
+}
+
+
 function click_done(b_id, class_choice) {
    b_id.classList.remove(class_choice);
    change_seen = false;

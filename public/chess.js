@@ -1,4 +1,9 @@
-/* use modules? */
+/* use modules? 
+    should have just one js file?
+    besides server?
+    need to set up account system*/
+
+
 const board = document.getElementById('board');
 const turnElement = document.getElementById('turn');
 
@@ -57,6 +62,7 @@ function renderBoard() {
     initializeGame();
 }
 
+//improve
 function initializeGame() {
     // Initialize the game state, set up pieces, etc.
     const rowDivs = document.querySelectorAll('.row');
