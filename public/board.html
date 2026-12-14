@@ -6,13 +6,23 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="style.css">
         <script src="chess.js" defer></script>
+        <script src="chess-rules.js" defer></script>
     </head>
     <body>
-        <h1>Chess Board</h1>
+        <header>
+            <h1>Chess</h1>
+            <a href="menu.html">Main Menu</a>
+            <button id="logout">Log Out</button>
+        </header>
 
-        <div id="board"></div>
+        <!--div id="board"></div>
 
         <div id="turn">White's Turn</div>
-        <button id="resign">Resign?</button>
+        <button id="resign">Resign?</button-->
+
+        <p id="status">Starting game...</p>
+        <div id="board" aria-label="Chess board"></div>
+        <p id="message"></p>
+        <button id="resign">Resign</button>
     </body>
 </html>

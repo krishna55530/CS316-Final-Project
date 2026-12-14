@@ -1,3 +1,5 @@
+/* OLD */
+
 //Create a "url" variable for our site's url
 let url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host; //websocket url same as website?
 

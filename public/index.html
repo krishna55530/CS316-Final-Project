@@ -1,27 +1,67 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Login</title>
         <link rel="stylesheet" href="style.css">
-        <!--server code and stuff to check account-->
+
+        <script defer>
+            const form = document.getElementById("loginForm");
+            const message = document.getElementById("message");
+
+            //send login details to the server
+            async function account(url) {
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        message.textContent = result.error;
+                        return;
+                    }
+
+                    localStorage.setItem("chessUsername", result.username);
+                    location.href = "menu.html";
+                } catch {
+                    message.textContent = "Could not connect to the server.";
+                }
+            }
+
+            form.onsubmit = event => {
+                event.preventDefault();
+                account("/api/login");
+            };
+
+            document.getElementById("create").onclick = () => account("/api/register");
+        </script>
     </head>
     <body>
         <h1>Login</h1>
 
-        <form>
+        <form id="loginForm">
             <fieldset>
             <label for="username">Username:</label>
-            <input type="text" id="username" name="username" required>
+            <input type="text" id="username" name="username" maxlength="20" required>
             <br><br>
 
             <!--show password checkbox-->
             <label for="password">Password:</label>
-            <input type="password" name="password" id="password" required>
+            <input type="password" name="password" id="password" maxlength="20" required>
             <br><br>
 
             <button type="submit">Login</button>
+            <button type="button" id="create">Create account</button>
             </fieldset>
         </form>
+        <p id="message"></p>
 
         <button onclick="window.location.href='board.html'">board</button>
     </body>

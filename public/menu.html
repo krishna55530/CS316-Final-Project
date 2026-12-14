@@ -1,17 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
-        <title>Chess</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Menu</title>
         <link rel="stylesheet" href="style.css">
-        <!--script src="flash.js" defer></script-->
+        
+        <script defer>
+            const username = localStorage.getItem("chessUsername");
+
+            if (!username) location.href = "index.html";
+            document.getElementById("welcome").textContent = "Logged in as " + username;
+
+            document.getElementById("logout").onclick = () => {
+                localStorage.removeItem("chessUsername");
+                location.href = "index.html";
+            };
+        </script>
     </head>
     <body>
-        <div id="menu">
-            <h1>Main Menu</h1>
+        <h1>Main Menu</h1>
+        <p id="welcome"></p>
+        <button id="logout">Log Out</button>
 
-            <a href="board.html"><button id="computer">Computer Game</button></a>
-            <a href="board.html"><button id="2player">2-Player Game</button></a>
-            
+        <div id="menu">
+            <button onclick="location.href='board.html?mode=pve'">Computer Game</button>
+            <button onclick="location.href='board.html?mode=pvp'">Online multiplayer</button>
+
             <a href="leaderboard.html"><button id="leaderboard">Leaderboard</button></a>
             <a href="account.html"><button id="account">Account Details</button></a>
             <a href="inventory.html"><button id="inventory">Inventory</button></a>
