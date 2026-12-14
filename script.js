@@ -1,5 +1,5 @@
 /* OLD */
-
+/*
 //Create a "url" variable for our site's url
 let url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host; //websocket url same as website?
 
@@ -42,7 +42,7 @@ export function startGame(mode) {
     }
 }
 
-/*game logic functions*/
+//game logic functions
 function move(fromRow, fromCol, toRow, toCol) {
 
 }
@@ -69,4 +69,4 @@ function user_click(b_id, curr_player=true) {
       websocket.send(JSON.stringify({type: "click", id: b_id.id}));
    }
    setTimeout(() => click_done(b_id, class_choice), 2000);
-}
+}*/
