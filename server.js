@@ -20,6 +20,9 @@ app.use(express.static(path.join(__dirname, "public")));
 const server = http.createServer(app);
 const websockets = new WebSocket.Server({ server });
 //const websockets = new WebSocketServer({server});
+
+//user.json is longterm storage on server?
+//localStorage, sessionStorage on browser?
 const usersFile = path.join(__dirname, "users.json");
 
 function readUsers() {
@@ -32,7 +35,7 @@ function writeUsers(users) {
 
 //create account
 app.post("/api/register", (req, res) => {
-    const username = String(req.body.username || "");
+    const username = String(req.body.username || "").trim(); //when need?
     const password = String(req.body.password || "");
 
     if (!username || !password) {
@@ -53,7 +56,7 @@ app.post("/api/register", (req, res) => {
 
 //log in to account
 app.post("/api/login", (req, res) => {
-    const username = String(req.body.username || "");
+    const username = String(req.body.username || "").trim();
     const password = String(req.body.password || "");
     const user = readUsers()[username.toLowerCase()];
 
@@ -141,6 +144,14 @@ websockets.on('connection', (player, request) => {
         if (message.type === "resign") {
             send(player, { type: "ended", text: "You resigned." });
             send(opponent, { type: "ended", text: "Your opponent resigned. You win!" });
+            game.white.game = null;
+            game.black.game = null;
+        }
+
+        // CHECK FOR CORRECTNESS, UPDATE USER DATA HERE?
+        if (message.type === "ended") {
+            send(player, { type: "ended", text: "?" });
+            send(opponent, { type: "ended", text: "?" });
             game.white.game = null;
             game.black.game = null;
         }

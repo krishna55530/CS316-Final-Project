@@ -206,6 +206,7 @@ function connect() {
             }
         }
 
+        /*UPDATE USER DATA */
         if (data.type === "ended") {
             ended = true;
             message.textContent = data.text;
