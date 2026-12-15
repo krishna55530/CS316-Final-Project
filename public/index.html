@@ -16,7 +16,10 @@
             <input type="text" id="username" maxlength="20" required>
             <br><br>
 
-            <!--show password checkbox-->
+            <label for="remember">Remember Username?</label>
+            <input type="checkbox" id="remember">
+            <br><br>
+
             <label for="password">Password:</label>
             <input type="password" id="password" maxlength="20" required>
             <br><br>
@@ -33,6 +36,8 @@
             const form = document.getElementById("loginForm");
             const message = document.getElementById("message");
             const create = document.getElementById("create");
+            const remember = document.getElementById("remember");
+            const saved = localStorage.getItem("saved");
 
             //send login details to the server
             async function account(url) {
@@ -52,7 +57,7 @@
                         return;
                     }
 
-                    localStorage.setItem("chessUsername", result.username);
+                    localStorage.setItem("chessUsername", result.username); //if already saved?
                     location.href = "menu.html";
                 } catch {
                     message.textContent = "Could not connect to the server.";
@@ -61,10 +66,24 @@
 
             form.onsubmit = event => {
                 event.preventDefault();
+
+                if(remember.checked) {
+                    localStorage.setItem("saved", username.value);
+                } else {
+                    localStorage.removeItem("saved"); //bad?
+                }
+
                 account("/api/login");
             };
 
             create.onclick = () => account("/api/register");
+
+            window.addEventListener('DOMContentLoaded', () => {
+                if(saved) {
+                    username.value = saved;
+                    remember.checked = true;
+                }
+            });
         </script>
     </body>
 </html>
