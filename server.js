@@ -27,13 +27,17 @@ function readUsers() {
 }
 
 function writeUsers(users) {
-    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2), "utf8"); //utf8
+    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2)); //utf8
 }
 
 //create account
 app.post("/api/register", (req, res) => {
     const username = String(req.body.username || "");
     const password = String(req.body.password || "");
+
+    if (!username || !password) {
+        return res.status(400).json({ error: "Please enter a username and password." });
+    }
 
     const users = readUsers();
     const key = username.toLowerCase();
@@ -67,7 +71,7 @@ function send(player, message) {
     }
 }
 
-//start game between two players
+/*start game between two players*/
 let waitingPlayer = null;
 
 function startGame(white, black) {
