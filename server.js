@@ -6,16 +6,20 @@ const http = require('http');
 const WebSocket = require("ws");
 const fs = require("fs");
 const path = require("path");
-const ChessRules = require("./public/chess-rules.js");
+const ChessRules = require("./public/chessRules.js");
 
+const app = express();
 //const web_files = express.static("public");
 //app.use(web_files);
 app.use(express.json());
+
+//app.use(express.static("public"));
 app.use(express.static(path.join(__dirname, "public")));
 
-const app = express();
+//Create server for site and websockets
 const server = http.createServer(app);
 const websockets = new WebSocket.Server({ server });
+//const websockets = new WebSocketServer({server});
 const usersFile = path.join(__dirname, "users.json");
 
 function readUsers() {
