@@ -34,52 +34,6 @@ let waiting = false;
 let ended = false;
 let socket = null;
 
-function getValidMoves(row, col) {
-    //return array of valid moves for piece on square
-}
-
-function move(fromRow, fromCol, toRow, toCol) {
-    //check validity of move based on piece
-
-    const piece = gameBoard[fromRow][fromCol];
-    if(!piece) return false;
-
-    // Only move a piece belonging to the current player.
-    const pieceColor = piece[0] === "w" ? "white" : "black";
-    if (pieceColor !== turn) return false;
-
-    const target = gameBoard[toRow][toCol];
-    if (target && target[0] === piece[0]) return false; // Can't capture own piece
-
-    gameBoard[toRow][toCol] = piece;
-    gameBoard[fromRow][fromCol] = null;
-    
-    turn = turn === 'white' ? 'black' : 'white';
-    turnElement.textContent = `${turn === 'white' ? 'White' : 'Black'}'s Turn`;
-
-    renderPieces();
-    return true;
-}
-
-function renderPieces() {
-    board.querySelectorAll('.square').forEach(square => {
-        const row = Number(square.dataset.row); //when need this?
-        const col = Number(square.dataset.col);
-        const piece = gameBoard[row][col];
-        const image = square.querySelector('img');
-
-        if (!piece) {
-            image.removeAttribute('src');
-            image.alt = '';
-            return;
-        }
-
-        const color = piece[0] === 'w' ? 'white' : 'black';
-        image.src = `./images/${color}/${pieceNames[piece[1]]}.svg`;
-        image.alt = `${color} ${pieceNames[piece[1]]}`;
-    });
-}
-
 //draw chess board
 //index like array
 //just put a-h and 1-8 on the side, not in the squares themselves
@@ -241,6 +195,7 @@ function resign() {
     status.textContent = message.textContent;
 }
 
+//NEED THIS?
 document.addEventListener("DOMContentLoaded", () => {
     //add event listeners and set up board
     document.getElementById("logout").onclick = () => {
@@ -251,9 +206,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('resign').addEventListener('click', resign);
 
     if (mode === "pvp") {
-
+        //status.textContent = "You are white. Your opponent is black.";
     } else {
-        status.textContent = "You are White. The computer is Black.";
+        status.textContent = "You are white. The computer is black.";
     }
 
     drawBoard();

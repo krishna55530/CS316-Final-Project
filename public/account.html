@@ -8,7 +8,7 @@
     </head>
     <body>
         <h1>Account Information</h1>
-        <button><a href="menu.html">Main Menu</a></button>
+        <a href="menu.html"><button>Main Menu</button></a>
         <button id="logout">Log Out</button>
         <p>Here is your current account information:</p>
 
@@ -31,7 +31,7 @@
                         return;
                     }
 
-                    const users = await response.json();
+                    const users = await response.json(); //need to stringify?
                     const info = document.getElementById("info");
                     info.innerHTML = "";
                     const key = localStorage.getItem("chessUsername");
