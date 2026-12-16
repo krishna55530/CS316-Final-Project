@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Inventory</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <h1>Your Inventory</h1>
+        <a href="menu.html"><button>Main Menu</button></a>
+        <button id="logout">Log Out</button>
+        
+        <div></div>
+
+        <p id="message"></p>
+
+        <script>
+            const message = document.getElementById("message");
+
+            //get info from json file
+            async function getUsers() {
+                try {
+                    const response = await fetch("users.json");
+
+                    if(!response.ok) {
+                        message.textContent = "Error loading json";
+                        return;
+                    }
+
+                    return await response.json();            
+                } catch {
+                    message.textContent = "Error loading JSON.";
+                    return null;
+                }
+            }
+
+            async function getInventory() {
+                const username = localStorage.getItem("chessUsername");
+
+                if(!username) {
+                    message.textContent = "no user logged in";
+                    return null;
+                }
+
+                const users = await getUsers();
+                if(!users) return null;
+
+                const user = users[username];
+
+                if (!user) {
+                    message.textContent = "user could not be found";
+                    return null;
+                }
+
+                return user.inventory;
+            }
+
+            async function display() {
+            
+            }
+
+            display();
+        </script>
+    </body>
+</html>
