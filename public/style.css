@@ -41,6 +41,12 @@ button:hover {
     background-color: #2c6b8d;
 }
 
+#menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
 form {
     display: flex;
     flex-direction: column;

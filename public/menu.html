@@ -5,18 +5,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Menu</title>
         <link rel="stylesheet" href="style.css">
-        
-        <script defer>
-            const username = localStorage.getItem("chessUsername");
-
-            if (!username) location.href = "index.html";
-            document.getElementById("welcome").textContent = "Logged in as " + username;
-
-            document.getElementById("logout").onclick = () => {
-                localStorage.removeItem("chessUsername");
-                location.href = "index.html";
-            };
-        </script>
     </head>
     <body>
         <h1>Main Menu</h1>
@@ -32,5 +20,17 @@
             <a href="inventory.html"><button id="inventory">Inventory</button></a>
             <a href="store.html"><button id="store">Store</button></a>
         </div>
+
+        <script>
+            const username = localStorage.getItem("chessUsername");
+
+            if (!username) location.href = "index.html";
+            document.getElementById("welcome").textContent = "Logged in as " + username;
+
+            document.getElementById("logout").onclick = () => {
+                localStorage.removeItem("chessUsername"); //should?
+                location.href = "index.html";
+            };
+        </script> <!--delete?-->
     </body>
 </html>

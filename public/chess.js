@@ -242,6 +242,11 @@ function resign() {
 
 document.addEventListener("DOMContentLoaded", () => {
     //add event listeners and set up board
+    document.getElementById("logout").onclick = () => {
+        localStorage.removeItem("chessUsername"); //should?
+        location.href = "index.html";
+    };
+
     document.getElementById('resign').addEventListener('click', resign);
 
     if (mode === "pvp") {

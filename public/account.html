@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Account</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <h1>Account Information</h1>
+        <button><a href="menu.html">Main Menu</a></button>
+        <button id="logout">Log Out</button>
+        <p>Here is your current account information:</p>
+
+        <div>
+            <ul id="info"></ul>
+        </div>
+
+        <p id="message"></p>
+
+        <script>
+            //get info from json file
+            async function display() {
+                const message = document.getElementById("message");
+
+                try {
+                    const response = await fetch("users.json");
+
+                    if(!response.ok) {
+                        message.textContent = result.error;
+                        return;
+                    }
+
+                    const users = await response.json();
+                    const info = document.getElementById("info");
+                    info.innerHTML = "";
+                    const key = localStorage.getItem("chessUsername");
+            
+                    if(!key) {
+                        message.textContent = "no user currently logged in";
+                        return;
+                    }
+
+                    const user = users[key];
+                    //{username, password, wins: 0, coins: 0, inventory: []};
+                    if(!user) {
+                        message.textContent = "user account could not be found";
+                        return;
+                    }
+
+                    const details = [
+                        ["Username", key],
+                        ["Wins", user.wins],
+                        ["Coins", user.coins],
+                        ["Inventory", user.inventory?.length
+                            ? user.inventory.join(", ")
+                            : "Empty"]
+                    ];
+
+                    details.forEach(([label, value]) => {
+                        const li = document.createElement("li");
+                        li.textContent = `${label}: ${value}`;
+                        info.appendChild(li);
+                    });
+                    
+                } catch {
+                    message.textContent = "Error loading JSON.";
+                }
+            }
+
+            document.getElementById("logout").onclick = () => {
+                localStorage.removeItem("chessUsername"); //should?
+                location.href = "index.html";
+            };
+
+            display();
+        </script>
+    </body>
+</html>
