@@ -1,4 +1,6 @@
 /* display board, controls for games */
+//import module?
+const ChessRules = require("./chessRules");
 
 const board = document.getElementById("board");
 const status = document.getElementById("status");
