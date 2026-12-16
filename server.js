@@ -33,6 +33,20 @@ function writeUsers(users) {
     fs.writeFileSync(usersFile, JSON.stringify(users, null, 2)); //utf8
 }
 
+function win(username) {
+    const users = readUsers();
+    const key = username.toLowerCase();
+
+    if(!users[key]) {
+        return;
+    }
+
+    users[key].wins++;
+    users[key].coins += 15;
+
+    writeUsers(users);
+}
+
 //create account
 app.post("/api/register", (req, res) => {
     const username = String(req.body.username || "").trim(); //when need?
@@ -89,6 +103,19 @@ function startGame(white, black) {
     send(black, { type: "start", color: "b", opponent: white.username });
 }
 
+function endGame(game, winner, loser, winnerText, loserText) {
+    if(game.finished) return;
+    game.finished = true;
+
+    win(winner.username);
+
+    send(winner, { type: "ended", text: winnerText });
+    send(loser, { type: "ended", text: loserText });
+
+    game.white.game = null;
+    game.black.game = null;
+}
+
 //WHY???????
 
 //handle new websocket connections
@@ -142,18 +169,10 @@ websockets.on('connection', (player, request) => {
         }
 
         if (message.type === "resign") {
-            send(player, { type: "ended", text: "You resigned." });
-            send(opponent, { type: "ended", text: "Your opponent resigned. You win!" });
-            game.white.game = null;
-            game.black.game = null;
-        }
-
-        // CHECK FOR CORRECTNESS, UPDATE USER DATA HERE?
-        if (message.type === "ended") {
-            send(player, { type: "ended", text: "?" });
-            send(opponent, { type: "ended", text: "?" });
-            game.white.game = null;
-            game.black.game = null;
+            endGame(game, opponent, player, 
+                "Your opponent resigned. You win! +10 coins", 
+                "You resigned."
+            );
         }
     });
 

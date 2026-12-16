@@ -80,12 +80,6 @@ function renderPieces() {
     });
 }
 
-//?
-function resign() {
-    //send resign message to server
-    websocket.send(JSON.stringify({ type: 'resign' }));
-}
-
 //draw chess board
 //index like array
 //just put a-h and 1-8 on the side, not in the squares themselves
@@ -208,11 +202,17 @@ function connect() {
             }
         }
 
-        /*UPDATE USER DATA */
+        /*check*/
         if (data.type === "ended") {
             ended = true;
-            message.textContent = data.text;
-            status.textContent = data.text;
+            const text = message.text;
+
+            send(player, {type: "ended", text: text});
+
+            send(opponent, {type: "ended", text: text});
+
+            player.game = null;
+            opponent.game = null;
         }
     };
 
@@ -228,6 +228,7 @@ function connect() {
     };
 }
 
+//here or in server????
 function resign() {
     if (ended) return;
 
@@ -236,7 +237,7 @@ function resign() {
     }
 
     ended = true;
-    message.textContent = "You resigned.";
+    //message.textContent = "You resigned.";
     status.textContent = message.textContent;
 }
 

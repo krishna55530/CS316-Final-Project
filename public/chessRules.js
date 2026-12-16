@@ -1,4 +1,4 @@
-// Basic chess rules written for this project (no chess library).
+/* legal rules, initialization */
 const ChessRules = (() => {
     const startingBoard = [
         ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
@@ -32,7 +32,7 @@ const ChessRules = (() => {
         return piece ? piece[0] : null;
     }
 
-    // Check whether a square is attacked by the given color.
+    //check whether a square is attacked by the given color
     function isAttacked(game, row, col, byColor) {
         const board = game.b;
         const pawnDirection = byColor === "w" ? -1 : 1;
@@ -97,7 +97,7 @@ const ChessRules = (() => {
         return true;
     }
 
-    // Generate moves before checking whether they leave the king in check.
+    //generate moves before checking if they leave the king in check
     function possibleMoves(game, color) {
         const moves = [];
         const board = game.b;
