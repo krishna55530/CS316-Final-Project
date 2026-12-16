@@ -62,6 +62,7 @@ function drawBoard() {
 }
 
 //select piece or move selected piece to a square
+//check validity of move
 function clickSquare(row, col) {
     if (ended || waiting || game.turn !== myColor) return;
 
@@ -195,7 +196,7 @@ function resign() {
     status.textContent = message.textContent;
 }
 
-//NEED THIS?
+/*
 document.addEventListener("DOMContentLoaded", () => {
     //add event listeners and set up board
     document.getElementById("logout").onclick = () => {
@@ -212,4 +213,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     drawBoard();
-});
+});*/
+
+if (mode === "pvp") {
+    //status.textContent = "You are white. Your opponent is black.";
+} else {
+    status.textContent = "You are white. The computer is black.";
+}
+
+document.getElementById('resign').addEventListener('click', resign);
+
+drawBoard();

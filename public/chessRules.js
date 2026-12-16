@@ -1,4 +1,7 @@
-/* legal rules, initialization */
+/* legal moves, rules, initialization */
+
+/* Castling and en passant must be supported,
+    stalemate, promotion */
 const ChessRules = (() => {
     const startingBoard = [
         ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
@@ -17,6 +20,7 @@ const ChessRules = (() => {
         Q: [[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]
     };
 
+    //map board to initial setup
     function initial() {
         return {
             b: startingBoard.map(row => [...row]),
@@ -24,6 +28,7 @@ const ChessRules = (() => {
         };
     }
 
+    //make sure everything stays within bounds of board
     function inside(row, col) {
         return row >= 0 && row < 8 && col >= 0 && col < 8;
     }
@@ -32,10 +37,11 @@ const ChessRules = (() => {
         return piece ? piece[0] : null;
     }
 
-    //check whether a square is attacked by the given color
+    //check whether a square is attacked by the given player color
+    //for determining state of king etc
     function isAttacked(game, row, col, byColor) {
         const board = game.b;
-        const pawnDirection = byColor === "w" ? -1 : 1;
+        const pawnDirection = (byColor === "w" ? -1 : 1);
         const pawnRow = row - pawnDirection;
 
         for (const dc of [-1, 1]) {
@@ -97,7 +103,7 @@ const ChessRules = (() => {
         return true;
     }
 
-    //generate moves before checking if they leave the king in check
+    //generate moves before checking if they put king in check
     function possibleMoves(game, color) {
         const moves = [];
         const board = game.b;
@@ -178,6 +184,7 @@ const ChessRules = (() => {
             b: game.b.map(row => [...row]),
             turn: game.turn === "w" ? "b" : "w"
         };
+
         const [fromRow, fromCol] = move.from;
         const [toRow, toCol] = move.to;
         const piece = next.b[fromRow][fromCol];
@@ -187,6 +194,7 @@ const ChessRules = (() => {
         return next;
     }
 
+    //make sure cant move other stuff if in check
     function legal(game, color = game.turn) {
         return possibleMoves(game, color).filter(move =>
             !inCheck(apply(game, move), color)
@@ -197,13 +205,15 @@ const ChessRules = (() => {
         const moves = legal(game);
         const check = inCheck(game, game.turn);
 
+        //in check & no moves = checkmate
         if (moves.length === 0) {
             if (check) {
                 return {
                     over: true,
-                    text: game.turn === "w" ? "Checkmate. Black wins." : "Checkmate. White wins."
+                    text: game.turn === "w" ? "Checkmate. Black wins!" : "Checkmate. White wins!"
                 };
             }
+
             return { over: true, text: "Draw by stalemate." };
         }
 
