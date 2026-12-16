@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Store</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <h1>Store</h1>
+        <a href="menu.html"><button>Main Menu</button></a>
+        <button id="logout">Log Out</button>
+        <h2>Welcome to the Store</h2>
+
+
+        <p>Board Themes</p>
+        <div>
+            <p>Candy</p>
+            <p>Price: 15 coins</p>
+            <button id="candy">Purchase</button>
+
+            <p>Green</p>
+            <p>Price: 30 coins</p>
+            <button id="green">Purchase</button>
+
+            <p>Neon</p>
+            <p>Price: 60 coins</p>
+            <button id="neon">Purchase</button>
+        </div>
+
+        <p id="message"></p>
+        <p id="message2"></p>
+
+        <script>
+            let wealth = 0;
+            const message = document.getElementById("message");
+            const message2 = document.getElementById("message2");
+            const themes = {candy: 15, green: 30, neon: 60};
+
+            //get info from json file
+            async function getUsers() {
+                try {
+                    const response = await fetch("users.json");
+
+                    if(!response.ok) {
+                        message.textContent = "Error loading json";
+                        return;
+                    }
+
+                    return await response.json();            
+                } catch {
+                    message.textContent = "Error loading JSON.";
+                    return null;
+                }
+            }
+
+            async function getWealth() {
+                const username = localStorage.getItem("chessUsername");
+
+                if(!username) {
+                    message.textContent = "no user logged in";
+                    return null;
+                }
+
+                const users = await getUsers();
+                if(!users) return null;
+
+                const user = users[username];
+
+                if (!user) {
+                    message.textContent = "user could not be found";
+                    return null;
+                }
+
+                return user.coins;
+            }
+
+            async function display() {
+                wealth = await getWealth();
+
+                if(wealth !== null) {
+                    message.textContent = "You have " + wealth + "coins.";
+                }
+            }
+
+            async function buy(theme, cost) {
+                const username = localStorage.getItem("chessUsername");
+
+                if (!username) {
+                    message2.textContent = "user could not be found";
+                    return null;
+                }
+
+                const users = await getUsers();
+
+                if (!users || !users[username]) return;
+
+                const user = users[username];
+
+                if (!user.inventory) {
+                    user.inventory = [];
+                }
+
+                //check if already own
+                if (user.inventory.includes(theme)) {
+                    message2.textContent = "You already own this theme!";
+                    return;
+                }
+
+                //check coins
+                if (user.coins < cost) {
+                    message2.textContent = "You do not have enough coins.";
+                    return;
+                }
+
+                /*TEMPORARY CHANGES HERE*/
+                user.coins -= cost;
+                user.inventory.push(theme);
+
+                message2.textContent = "Successfully purchased " + theme + "!";
+
+                await display();
+            }
+
+            document.getElementById("logout").onclick = () => {
+                localStorage.removeItem("chessUsername"); //should?
+                location.href = "index.html";
+            };
+
+            document.getElementById("candy").addEventListener("click", () => {
+                buy("candy", 15);
+            });
+
+            document.getElementById("green").addEventListener("click", () => {
+                buy("green", 30);
+            });
+
+            document.getElementById("neon").addEventListener("click", () => {
+                buy("neon", 60);
+            });
+
+            display();
+        </script>
+    </body>
+</html>
