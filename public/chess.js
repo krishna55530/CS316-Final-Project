@@ -93,7 +93,7 @@ function clickSquare(row, col) {
     if (selected) {
         const moves = ChessRules.legal(game);
 
-        for (move of moves) {
+        for (const move of moves) {
             if(move.from[0] === selected[0] &&
                 move.from[1] === selected[1] &&
                 move.to[0] === row &&
@@ -115,7 +115,7 @@ function clickSquare(row, col) {
 }
 
 //check if game over
-function finishIfOver(result) {
+async function finishIfOver(result) {
     if(result.over) {
         ended = true;
         message.textContent = result.text;
