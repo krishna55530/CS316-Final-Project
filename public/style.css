@@ -1,9 +1,10 @@
 * {
     box-sizing: border-box;
+    font-size: 16pt;
 }
 
 body {
-    background-color: #f0f6ff;
+    background-color: #e0ecff;
     margin: 0;
     padding: 24px;
     
