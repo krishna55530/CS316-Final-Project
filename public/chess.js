@@ -122,7 +122,7 @@ function makeMove(move) {
     finishIfOver(ChessRules.status(game));
 
     if (!ended && game.turn === "b") {
-        setTimeout(computerMove, 400);
+        setTimeout(computerMove, 800);
     }
 }
 
