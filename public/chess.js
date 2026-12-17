@@ -125,7 +125,7 @@ function finishIfOver(result) {
                 }
 
                 message.textContent += " Your account has been updated! +15 coins.";
-            } catch () {
+            } catch {
                 message.textContent += " Could not update account: ";
             }
         }
