@@ -157,6 +157,8 @@ form {
 .theme-sample {
     display:flex;
     gap:10px;
+    border: #1c1c1c;
+    border-width: 2px;
 }
 
 .sample {
