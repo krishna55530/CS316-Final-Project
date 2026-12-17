@@ -119,6 +119,33 @@ app.post("/api/purchase", (req, res) => {
     res.json({ coins: user.coins, inventory: user.inventory });
 });
 
+//update account info after winning
+app.post("/api/pve-win", (req, res) => {
+    const username = String(req.body.username || "").trim();
+
+    if (!username) {
+        return res.status(400).json({ error: "Username required." });
+    }
+
+    const users = readUsers();
+    const key = username.toLowerCase();
+
+    if (!users[key]) {
+        return res.status(404).json({ error: "User not found." });
+    }
+
+    users[key].wins++;
+    users[key].coins += 15;
+
+    writeUsers(users);
+
+    res.json({
+        success: true,
+        wins: users[key].wins,
+        coins: users[key].coins
+    });
+});
+
 //send message if the player is still connected
 function send(player, message) {
     if (player && player.readyState === WebSocket.OPEN) {
@@ -212,7 +239,7 @@ websockets.on('connection', (player, request) => {
 
         if (message.type === "resign") {
             endGame(game, opponent, player, 
-                "Your opponent resigned. You win! +10 coins", 
+                "Your opponent resigned. You win! +15 coins", 
                 "You resigned."
             );
         }

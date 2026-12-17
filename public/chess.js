@@ -28,6 +28,7 @@ let myColor = "w";
 let waiting = (mode === "pvp");
 let ended = false;
 let socket = null;
+let winReported = false;
 
 //draw chess board
 //index like array
@@ -98,6 +99,36 @@ function finishIfOver(result) {
         message.textContent = result.text;
         status.textContent = result.text;
         drawBoard();
+
+        //update account is person beats computer
+        if (mode === "pve" &&
+            result.text.includes("White wins!") &&
+            !winReported) {
+
+            winReported = true;
+
+            const username = localStorage.getItem("chessUsername");
+
+            try {
+                const response = await fetch("/api/pve-win", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    message.textContent += "ERROR";
+                }
+
+                message.textContent += " Your account has been updated! +15 coins.";
+            } catch () {
+                message.textContent += " Could not update account: ";
+            }
+        }
     }
 }
 
@@ -126,7 +157,7 @@ function makeMove(move) {
     }
 }
 
-//computer chooses any legal move at random
+//computer chooses any legal move AT RANDOM
 function computerMove() {
     //if (ended) return;
     const moves = ChessRules.legal(game);
