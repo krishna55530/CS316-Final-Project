@@ -62,6 +62,28 @@ function drawBoard() {
     }
 }
 
+//load theme
+async function loadPlayerTheme() {
+    const username = localStorage.getItem("chessUsername");
+
+    if (!username) return;
+
+    try {
+        const response = await fetch(
+            "/api/account/" + encodeURIComponent(username)
+        );
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        document.body.dataset.theme = data.activeTheme || "default";
+
+    } catch (error) {
+        console.error("Could not load player theme:", error);
+    }
+}
+
 //select piece or move selected piece to a square
 function clickSquare(row, col) {
     if (ended || waiting || game.turn !== myColor) return;
@@ -254,9 +276,15 @@ document.getElementById("logout").onclick = function() {
 };
 
 //start game
-if (mode === "pvp") {
-    connect();
-} else {
-    status.textContent = "You are white. The computer is black.";
-    drawBoard();
+async function startGame() {
+    await loadPlayerTheme();
+
+    if (mode === "pvp") {
+        connect();
+    } else {
+        status.textContent = "You are white. The computer is black.";
+        drawBoard();
+    }
 }
+
+startGame();

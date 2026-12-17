@@ -18,30 +18,109 @@
         <p id="message"></p>
 
         <script>
-            //const message = document.getElementById("message");
+            const message = document.getElementById("message");
             const username = localStorage.getItem("chessUsername");
             if (!username) location.href="index.html";
+            const container = document.getElementById("lb");
 
-            fetch("/api/account/" + username)
-            .then(response => response.json())
-            .then(data => {
-                const container = document.getElementById("lb");
+            const themeNames = {candy:"Candy", green:"Green", neon:"Neon"};
 
-                if (data.inventory.length == 0) {
-                    container.innerHTML = "Your inventory is empty.";
-                } else {
+            async function display() {
+                try {
+                    const response = await fetch(
+                        "/api/account/" + encodeURIComponent(username)
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        message.textContent = "error loading json";
+                        return;
+                    }
+
                     container.innerHTML = "";
+                    const inventory = data.inventory || [];
+                    const activeTheme = data.activeTheme || null;
 
-                    data.inventory.forEach(item => {
-                        container.innerHTML += "<p>" + item + "</p>";
+                    if (inventory.length == 0) {
+                        container.textContent = "Your inventory is empty.";
+                        return;
+                    }
+
+                    inventory.forEach(theme => {
+                        const item = document.createElement("div");
+                        const title = document.createElement("h3");
+                        const button = document.createElement("button");
+
+                        title.textContent = themeNames[theme] || theme;
+
+                        if (activeTheme === theme) {
+                            button.textContent = "Turn Off";
+                            item.appendChild(title);
+                            item.appendChild(button);
+                            item.append(" (Currently Active)");
+                        } else {
+                            button.textContent = "Activate";
+                            item.appendChild(title);
+                            item.appendChild(button);
+                        }
+
+                        button.onclick = () => toggleTheme(theme, activeTheme);
+
+                        container.appendChild(item);
                     });
+
+                    //default theme
+                    const defaultButton = document.createElement("button");
+                    defaultButton.textContent = "Use Default Theme";
+                    defaultButton.onclick = () => toggleTheme("default", activeTheme);
+
+                    container.appendChild(defaultButton);
+                } catch {
+                    message.textContent = "Could not load inventory.";
                 }
-            });
+            }
+
+            async function toggleTheme(theme, activeTheme) {
+                const selectedTheme =
+                    activeTheme === theme ? "default" : theme;
+
+                try {
+                    const response = await fetch("/api/equip-theme", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username,
+                            theme: selectedTheme
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        message.textContent = data.error;
+                        return;
+                    }
+
+                    message.textContent = data.activeTheme
+                        ? themeNames[data.activeTheme] + " theme activated!"
+                        : "Default theme activated!";
+
+                    await displayInventory();
+
+                } catch (error) {
+                    message.textContent = "Could not update theme.";
+                }
+            }
 
             document.getElementById("logout").onclick = () => {
                 localStorage.removeItem("chessUsername"); //should?
                 location.href = "index.html";
             };
+
+            display();
         </script>
     </body>
 </html>

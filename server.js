@@ -59,7 +59,13 @@ app.post("/api/register", (req, res) => {
     if(users[key]) return res.status(409).json({ error: "That username is already taken." });
 
 
-    users[key] = {username, password, wins: 0, coins: 0, inventory: []};
+    users[key] = {username,
+        password,
+        wins: 0,
+        coins: 0,
+        inventory: [],
+        activeTheme: null
+    };
     writeUsers(users);
     res.json({ username }); //send json response from server
 });
@@ -84,7 +90,12 @@ app.get("/api/account/:username", (req, res) => {
 
     if (!user) return res.status(404).json({ error: "User account could not be found." });
 
-    res.json({ username: user.username, wins: user.wins, coins: user.coins, inventory: user.inventory || [] });
+    res.json({ username: user.username,
+        wins: user.wins,
+        coins: user.coins,
+        inventory: user.inventory || [],
+        activeTheme: user.activeTheme || null
+    });
 });
 
 //dont store a leaderboard, just sort by win count
@@ -117,6 +128,46 @@ app.post("/api/purchase", (req, res) => {
 
     writeUsers(users);
     res.json({ coins: user.coins, inventory: user.inventory });
+});
+
+//turn themes on and off in inventory page
+app.post("/api/equip-theme", (req, res) => {
+    const username = String(req.body.username || "").trim();
+    const theme = String(req.body.theme || "").toLowerCase();
+
+    const users = readUsers();
+    const user = users[username.toLowerCase()];
+
+    if (!user) {
+        return res.status(404).json({
+            error: "User not found."
+        });
+    }
+
+    user.inventory = user.inventory || [];
+
+    //turn off current theme
+    if (theme === "default") {
+        user.activeTheme = null;
+    } 
+
+    //can only turn on themes you own
+    else {
+        if (!user.inventory.includes(theme)) {
+            return res.status(403).json({
+                error: "You do not own this theme."
+            });
+        }
+
+        user.activeTheme = theme;
+    }
+
+    writeUsers(users);
+
+    res.json({
+        success: true,
+        activeTheme: user.activeTheme
+    });
 });
 
 //update account info after winning
