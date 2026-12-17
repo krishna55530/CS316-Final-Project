@@ -40,11 +40,6 @@ button {
     cursor: pointer;
 }
 
-/*.buttons {
-    display: flex;
-    gap: 8px;
-}*/
-
 button:hover {
     background-color: #2c6b8d;
 }
@@ -53,6 +48,7 @@ button:hover {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 35%;
 }
 
 form {

@@ -13,56 +13,35 @@
             <button id="logout">Log Out</button>
         </header>
         
-        <div></div>
+        <div id="lb"></div>
 
         <p id="message"></p>
 
         <script>
-            const message = document.getElementById("message");
+            //const message = document.getElementById("message");
+            const username = localStorage.getItem("chessUsername");
+            if (!username) location.href="index.html";
 
-            //get info from json file
-            async function getUsers() {
-                try {
-                    const response = await fetch("users.json");
+            fetch("/api/account/" + username)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById("lb");
 
-                    if(!response.ok) {
-                        message.textContent = "Error loading json";
-                        return;
-                    }
+                if (data.inventory.length == 0) {
+                    container.innerHTML = "Your inventory is empty.";
+                } else {
+                    container.innerHTML = "";
 
-                    return await response.json();            
-                } catch {
-                    message.textContent = "Error loading JSON.";
-                    return null;
+                    data.inventory.forEach(item => {
+                        container.innerHTML += "<p>" + item + "</p>";
+                    });
                 }
-            }
+            });
 
-            async function getInventory() {
-                const username = localStorage.getItem("chessUsername");
-
-                if(!username) {
-                    message.textContent = "no user logged in";
-                    return null;
-                }
-
-                const users = await getUsers();
-                if(!users) return null;
-
-                const user = users[username];
-
-                if (!user) {
-                    message.textContent = "user could not be found";
-                    return null;
-                }
-
-                return user.inventory;
-            }
-
-            async function display() {
-            
-            }
-
-            display();
+            document.getElementById("logout").onclick = () => {
+                localStorage.removeItem("chessUsername"); //should?
+                location.href = "index.html";
+            };
         </script>
     </body>
 </html>

@@ -21,7 +21,20 @@
         <p id="message"></p>
 
         <script>
-            //get info from json file
+            const username = localStorage.getItem("chessUsername");
+            if (!username) location.href = "index.html";
+
+            fetch("/api/account/" + username)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("info").innerHTML =
+                    "<li>Username: " + data.username + "</li>" +
+                    "<li>Wins: " + data.wins + "</li>" +
+                    "<li>Coins: " + data.coins + "</li>" +
+                    "<li>Inventory: " + (data.inventory.length > 0 ? data.inventory.join(", ") : "Empty") + "</li>";
+            });
+            
+            /*get info from json file
             async function display() {
                 const message = document.getElementById("message");
 
@@ -68,14 +81,14 @@
                 } catch {
                     message.textContent = "Error loading JSON.";
                 }
-            }
+            }*/
 
             document.getElementById("logout").onclick = () => {
                 localStorage.removeItem("chessUsername"); //should?
                 location.href = "index.html";
             };
 
-            display();
+            //display();
         </script>
     </body>
 </html>

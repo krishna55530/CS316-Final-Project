@@ -9,12 +9,13 @@ const path = require("path");
 const ChessRules = require("./public/chessRules.js");
 
 const app = express();
-//const web_files = express.static("public");
-//app.use(web_files);
 app.use(express.json());
 
 //app.use(express.static("public"));
 app.use(express.static(path.join(__dirname, "public")));
+
+//block public access to the json file
+app.get("/users.json", (req, res) => res.status(404).end());
 
 //Create server for site and websockets
 const server = http.createServer(app);
@@ -37,9 +38,7 @@ function win(username) {
     const users = readUsers();
     const key = username.toLowerCase();
 
-    if(!users[key]) {
-        return;
-    }
+    if(!users[key]) return;
 
     users[key].wins++;
     users[key].coins += 15;
@@ -52,16 +51,13 @@ app.post("/api/register", (req, res) => {
     const username = String(req.body.username || "").trim(); //when need?
     const password = String(req.body.password || "");
 
-    if (!username || !password) {
-        return res.status(400).json({ error: "Please enter a username and password." });
-    }
+    if (!username || !password) return res.status(400).json({ error: "Please enter a username and password." });
 
     const users = readUsers();
     const key = username.toLowerCase();
 
-    if(users[key]) {
-        return res.status(409).json({ error: "That username is already taken." });
-    }
+    if(users[key]) return res.status(409).json({ error: "That username is already taken." });
+
 
     users[key] = {username, password, wins: 0, coins: 0, inventory: []};
     writeUsers(users);
@@ -79,6 +75,48 @@ app.post("/api/login", (req, res) => {
     }
 
     res.json({ username: user.username });
+});
+
+/*for other html files*/
+//specific user account here instead of each of those
+app.get("/api/account/:username", (req, res) => {
+    const user = readUsers()[String(req.params.username).toLowerCase()];
+
+    if (!user) return res.status(404).json({ error: "User account could not be found." });
+
+    res.json({ username: user.username, wins: user.wins, coins: user.coins, inventory: user.inventory || [] });
+});
+
+//dont store a leaderboard, just sort by win count
+app.get("/api/leaderboard", (req, res) => {
+    const users = readUsers();
+
+    res.json(Object.values(users).map(({username, wins}) => ({username, wins}))
+        .sort((a, b) => b.wins - a.wins));
+});
+
+app.post("/api/purchase", (req, res) => {
+    const username = String(req.body.username || "").trim();
+    const theme = String(req.body.theme || "").toLowerCase();
+    const prices = { candy: 15, green: 30, neon: 60 };
+
+    if (!prices[theme]) return res.status(400).json({ error: "Unknown theme." });
+
+    const users = readUsers();
+    const user = users[username.toLowerCase()];
+
+    if (!user) return res.status(404).json({ error: "User account could not be found." });
+
+    user.inventory = user.inventory || [];
+
+    if (user.inventory.includes(theme)) return res.status(409).json({ error: "You already own this theme!" });
+    if (user.coins < prices[theme]) return res.status(400).json({ error: "You do not have enough coins." });
+
+    user.coins -= prices[theme];
+    user.inventory.push(theme);
+
+    writeUsers(users);
+    res.json({ coins: user.coins, inventory: user.inventory });
 });
 
 //send message if the player is still connected
@@ -115,8 +153,6 @@ function endGame(game, winner, loser, winnerText, loserText) {
     game.white.game = null;
     game.black.game = null;
 }
-
-//WHY???????
 
 //handle new websocket connections
 websockets.on('connection', (player, request) => {
@@ -166,6 +202,12 @@ websockets.on('connection', (player, request) => {
 
             send(game.white, update);
             send(game.black, update);
+
+            if (update.status.over) {
+                const winner = game.state.turn === "w" ? game.black : game.white;
+                const loser = winner === game.white ? game.black : game.white;
+                endGame(game, winner, loser, update.status.text + " +15 coins", update.status.text);
+            }
         }
 
         if (message.type === "resign") {

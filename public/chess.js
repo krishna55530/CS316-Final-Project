@@ -5,7 +5,7 @@ const ChessRules = require("./chessRules");
 const board = document.getElementById("board");
 const status = document.getElementById("status");
 const message = document.getElementById("message");
-const mode = new URLSearchParams(location.search).get("mode");
+const mode = new URLSearchParams(location.search).get("mode") || "pve"; //default computer
 
 const pieces = {
     'bR': '\u265C', // ♜ Black Rook
@@ -22,28 +22,22 @@ const pieces = {
     'wP': '\u2659'  // ♙ White Pawn
 };
 
-/*
-let gameBoard = initialBoard.map(row => [...row]);
-let player_color = null;
-let selectedSquare = null;
-let turn = 'white';*/
 let game = ChessRules.initial();
 let selected = null;
 let myColor = "w";
-let waiting = false;
+let waiting = (mode === "pvp");
 let ended = false;
 let socket = null;
 
 //draw chess board
 //index like array
-//just put a-h and 1-8 on the side, not in the squares themselves
-//CHECK - WANT TO USE DIVS
+/* SWITCH from divs to buttons */
 function drawBoard() {
     board.innerHTML = "";
 
     for (let row = 0; row < 8; row++) {
         for (let col = 0; col < 8; col++) {
-            const square = document.createElement('div');
+            const square = document.createElement('button');
             const piece = game.b[row][col];
 
             square.className = "square " + ((row + col) % 2 ? "dark" : "light");
@@ -51,134 +45,157 @@ function drawBoard() {
 
             if (selected && selected[0] === row && selected[1] === col) {
                 square.classList.add("selected");
-            } //why is this here?
+            }
 
-            square.onclick = () => clickSquare(row, col);
+            square.disabled = ended || waiting || game.turn !== myColor;
+            square.onclick = function() {
+                clickSquare(row, col);
+            };
+
             board.appendChild(square);
         }
     }
 
-    if (!ended) status.textContent = ChessRules.status(game).text;
+    if (!ended && !waiting) {
+        status.textContent = ChessRules.status(game).text;
+    }
 }
 
 //select piece or move selected piece to a square
-//check validity of move
 function clickSquare(row, col) {
     if (ended || waiting || game.turn !== myColor) return;
 
     const piece = game.b[row][col];
 
     if (selected) {
-        const move = ChessRules.legal(game).find(item =>
-            item.from[0] === selected[0] &&
-            item.from[1] === selected[1] &&
-            item.to[0] === row &&
-            item.to[1] === col
-        );
+        const moves = ChessRules.legal(game);
 
-        if (move) {
-            makeMove(move);
-            return;
+        for (move of moves) {
+            if(move.from[0] === selected[0] &&
+                move.from[1] === selected[1] &&
+                move.to[0] === row &&
+                move.to[1] === col) {
+
+                makeMove(move);
+                return;
+            }
         }
     }
 
-    selected = piece && piece[0] === myColor ? [row, col] : null;
+    if(piece && piece[0] === myColor) {
+        selected = [row, col];
+    } else {
+        selected = null;
+    }
+
     drawBoard();
+}
+
+//check if game over
+function finishIfOver(result) {
+    if(result.over) {
+        ended = true;
+        message.textContent = result.text;
+        status.textContent = result.text;
+        drawBoard();
+    }
 }
 
 //make move and send to other player, when online
 function makeMove(move) {
-    game = ChessRules.apply(game, move);
-    selected = null;
-
     //ONLINE
     if (mode === "pvp" && socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({ type: "move", move }));
     }
+    if (mode === "pvp") {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({type: "move", move: move})); //okay?
+        }
+        return;
+    }
+
+    game = ChessRules.apply(game, move);
+    selected = null;
 
     drawBoard();
 
-    const result = ChessRules.status(game);
+    finishIfOver(ChessRules.status(game));
 
-    if (result.over) {
-        ended = true;
-        message.textContent = result.txt;
-        status.textContent = result.txt;
-    } else if (mode !== "pvp" && game.turn === "b") { //computer. here, player is always white?
+    if (!ended && game.turn === "b") {
         setTimeout(computerMove, 400);
     }
 }
 
 //computer chooses any legal move at random
 function computerMove() {
-    if (ended) return;
-
+    //if (ended) return;
     const moves = ChessRules.legal(game);
-    if(moves.length) {
-        const randMove = moves[Math.floor(Math.random() * moves.length)];
-        makeMove(randomMove);
+
+    if(moves.length === 0) {
+        finishIfOver(ChessRules.status(game));
+        return;
     }
+
+    const move = moves[Math.floor(Math.random() * moves.length)];
+
+    game = ChessRules.apply(game, move);
+    drawBoard();
+    finishIfOver(ChessRules.status(game));
 }
 
-//CONNECT TO SERVER FOR ONLINE GAMES
+//connecting to another player
 function connect() {
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     const username = localStorage.getItem("chessUsername") || "Guest";
 
     socket = new WebSocket(
-        `${protocol}//${location.host}?mode=${mode}&name=${encodeURIComponent(username)}`
+        protocol + "//" + location.host +
+        "?mode=pvp&username=" + encodeURIComponent(username)
     );
 
-    socket.onmessage = event => {
+    socket.onmessage = function(event) {
         const data = JSON.parse(event.data);
 
         if (data.type === "waiting") {
             waiting = true;
             status.textContent = "Waiting for another player...";
+            drawBoard();
         }
 
         if (data.type === "start") {
             waiting = false;
             myColor = data.color;
             game = ChessRules.initial();
-            status.textContent = `Playing ${data.opponent}. You are ${myColor === "w" ? "White" : "Black"}.`;
+
+            status.textContent = "Playing " + data.opponent;
             drawBoard();
         }
 
         if (data.type === "move") {
             game = data.state;
             selected = null;
-            drawBoard();
 
-            if (data.status.over) {
-                ended = true;
-                message.textContent = data.status.text;
-                status.textContent = data.status.text;
-            }
+            drawBoard();
+            finishIfOver(data.status);
         }
 
-        /*check*/
         if (data.type === "ended") {
             ended = true;
-            const text = message.text;
-
-            send(player, {type: "ended", text: text});
-
-            send(opponent, {type: "ended", text: text});
-
-            player.game = null;
-            opponent.game = null;
+            message.textContent = data.text;
+            status.textContent = data.text;
+            drawBoard();
         }
     };
 
-    socket.onclose = () => {
-        if (mode === "pvp" && !ended) {
+    socket.onclose = function() {
+        if (!ended) {
             waiting = true;
             status.textContent = "Disconnected. Refresh to reconnect.";
+            drawBoard();
         }
     };
 
-    socket.onerror = () => {
+    socket.onerror = function() {
         status.textContent = "Could not connect to the server.";
     };
 }
@@ -189,38 +206,26 @@ function resign() {
 
     if (mode === "pvp" && socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({ type: "resign" }));
+    } else {
+        ended = true;
+        message.textContent = "You resigned.";
+        status.textContent = "You resigned.";
+        drawBoard();
     }
-
-    ended = true;
-    //message.textContent = "You resigned.";
-    status.textContent = message.textContent;
 }
 
-/*
-document.addEventListener("DOMContentLoaded", () => {
-    //add event listeners and set up board
-    document.getElementById("logout").onclick = () => {
-        localStorage.removeItem("chessUsername"); //should?
-        location.href = "index.html";
-    };
+//buttons
+document.getElementById("resign").onclick = resign;
 
-    document.getElementById('resign').addEventListener('click', resign);
+document.getElementById("logout").onclick = function() {
+    localStorage.removeItem("chessUsername");
+    location.href = "index.html";
+};
 
-    if (mode === "pvp") {
-        //status.textContent = "You are white. Your opponent is black.";
-    } else {
-        status.textContent = "You are white. The computer is black.";
-    }
-
-    drawBoard();
-});*/
-
+//start game
 if (mode === "pvp") {
-    //status.textContent = "You are white. Your opponent is black.";
+    connect();
 } else {
     status.textContent = "You are white. The computer is black.";
+    drawBoard();
 }
-
-document.getElementById('resign').addEventListener('click', resign);
-
-drawBoard();
